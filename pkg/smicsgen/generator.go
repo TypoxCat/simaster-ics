@@ -5,17 +5,26 @@ import (
 	"SimasterICSGen/internal/simasterexam"
 	"fmt"
 	"io"
+	"strings"
 
 	ics "github.com/arran4/golang-ical"
 )
 
 func GenerateExamICS(examSchedHtml io.Reader) (string, int) {
+	return GenerateExamICSForPeriod(examSchedHtml, "both")
+}
+
+func GenerateExamICSForPeriod(examSchedHtml io.Reader, period string) (string, int) {
 	cal := ics.NewCalendar()
 	cal.SetMethod(ics.MethodRequest)
 
 	eventExportedNum := 0
 
 	for _, exam := range simasterexam.Parse(examSchedHtml) {
+		if period != "both" && !strings.EqualFold(exam.Period, period) {
+			continue
+		}
+
 		eventTitle := fmt.Sprintf("Ujian %v (%v) (Class: %v)", exam.Subject, exam.Code, exam.Class)
 
 		event := cal.AddEvent(eventTitle)

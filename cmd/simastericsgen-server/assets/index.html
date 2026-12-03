@@ -127,6 +127,10 @@
             color: #fff;
         }
 
+        [hidden] {
+            display: none !important;
+        }
+
         .type-option label:hover {
             border-color: #333;
         }
@@ -289,6 +293,21 @@
                     <label for="typeClass">Jadwal Kuliah</label>
                 </div>
             </div>
+            <div class="section-title" id="examPeriodTitle" hidden>Exam Period</div>
+            <div class="type-selector" id="examPeriodSelector" hidden>
+                <div class="type-option">
+                    <input type="radio" id="periodUTS" name="examPeriod" value="uts">
+                    <label for="periodUTS">UTS</label>
+                </div>
+                <div class="type-option">
+                    <input type="radio" id="periodUAS" name="examPeriod" value="uas">
+                    <label for="periodUAS">UAS</label>
+                </div>
+                <div class="type-option">
+                    <input type="radio" id="periodBoth" name="examPeriod" value="both" checked>
+                    <label for="periodBoth">UTS + UAS</label>
+                </div>
+            </div>
         </div>
 
         <div class="section">
@@ -321,9 +340,23 @@
         const statusBox = document.getElementById('statusBox');
         const downloadBtn = document.getElementById('downloadBtn');
         const toast = document.getElementById('toast');
+        const examPeriodTitle = document.getElementById('examPeriodTitle');
+        const examPeriodSelector = document.getElementById('examPeriodSelector');
+        const scheduleTypeInputs = document.querySelectorAll('input[name=htmlType]');
 
         let currentIcsResult = null;
         let currentFilename = 'result.ics';
+
+        function updateExamPeriodVisibility() {
+            const isExam = document.querySelector('input[name=htmlType]:checked').value === 'exam';
+            examPeriodTitle.hidden = !isExam;
+            examPeriodSelector.hidden = !isExam;
+        }
+
+        scheduleTypeInputs.forEach((input) => {
+            input.addEventListener('change', updateExamPeriodVisibility);
+        });
+        updateExamPeriodVisibility();
 
         // Initialize WASM
         const go = new Go();
@@ -373,7 +406,8 @@
             reader.addEventListener('load', (event) => {
                 try {
                     const htmlType = document.querySelector('input[name=htmlType]:checked').value;
-                    const [icsResult, numEvents] = convertICSfromHTML(event.target.result, htmlType);
+                    const examPeriod = document.querySelector('input[name=examPeriod]:checked').value;
+                    const [icsResult, numEvents] = convertICSfromHTML(event.target.result, htmlType, examPeriod);
 
                     if (numEvents === 0) {
                         showStatus('No events found in the file', 'error');

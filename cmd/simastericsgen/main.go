@@ -11,6 +11,7 @@ import (
 var (
 	htmlFilePath   = flag.String("input", "", "(Mandatory) The HTML file of Simaster Jadwal Ujian page")
 	typeString     = flag.String("type", "exam", "Type of the HTML Page (exam, class)")
+	examPeriod     = flag.String("exam-period", "both", "Exam period to export (uts, uas, both)")
 	outputFilePath = flag.String("output", "result.ics", "The ICS output")
 )
 
@@ -32,9 +33,16 @@ func main() {
 
 	switch *typeString {
 	case "exam":
-		result, eventExportedNum = smicsgen.GenerateExamICS(f)
+		switch *examPeriod {
+		case "uts", "uas", "both":
+			result, eventExportedNum = smicsgen.GenerateExamICSForPeriod(f, *examPeriod)
+		default:
+			log.Fatalf("Invalid exam period %q: use uts, uas, or both", *examPeriod)
+		}
 	case "class":
 		result, eventExportedNum = smicsgen.GenerateClassICS(f)
+	default:
+		log.Fatalf("Invalid schedule type %q: use exam or class", *typeString)
 	}
 
 	cwd, err := os.Getwd()

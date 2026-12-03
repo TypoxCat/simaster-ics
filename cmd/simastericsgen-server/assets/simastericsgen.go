@@ -10,12 +10,16 @@ import (
 
 func convertICSfromHTML() js.Func {
 	return js.FuncOf(func(this js.Value, args []js.Value) interface{} {
-		if len(args) != 2 {
+		if len(args) < 2 || len(args) > 3 {
 			return "Invalid number of arguments passed"
 		}
 
 		inputSMHTML := args[0].String()
 		htmlType := args[1].String()
+		examPeriod := "both"
+		if len(args) == 3 {
+			examPeriod = args[2].String()
+		}
 
 		var (
 			ics       string
@@ -24,7 +28,7 @@ func convertICSfromHTML() js.Func {
 
 		switch htmlType {
 		case "exam":
-			ics, numEvents = smicsgen.GenerateExamICS(strings.NewReader(inputSMHTML))
+			ics, numEvents = smicsgen.GenerateExamICSForPeriod(strings.NewReader(inputSMHTML), examPeriod)
 		case "class":
 			ics, numEvents = smicsgen.GenerateClassICS(strings.NewReader(inputSMHTML))
 		}

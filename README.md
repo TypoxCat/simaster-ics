@@ -22,6 +22,8 @@ Usage of SimasterICSGen:
         (Mandatory) The HTML file of a SIMASTER schedule page
   -type string
         Schedule type: exam or class
+  -exam-period string
+        Exam period to export: uts, uas, or both (default "both")
   -output string
         The ICS output (default "result.ics")
 ```
@@ -34,6 +36,8 @@ Steps:
 ```
 ./simastericsgen -input "Simaster Jadwal Ujian.html" -type exam
 ```
+To export only the midterm or final schedule, pass `-exam-period uts` or
+`-exam-period uas`. By default, both schedules are included.
 5. The result will be saved as `result.ics`.
 
 And finally, you can import the `result.ics` file from a calendar app like Google
