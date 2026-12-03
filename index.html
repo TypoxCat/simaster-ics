@@ -346,6 +346,7 @@
 
         let currentIcsResult = null;
         let currentFilename = 'result.ics';
+        let currentHTMLContent = null;
 
         function updateExamPeriodVisibility() {
             const isExam = document.querySelector('input[name=htmlType]:checked').value === 'exam';
@@ -354,7 +355,13 @@
         }
 
         scheduleTypeInputs.forEach((input) => {
-            input.addEventListener('change', updateExamPeriodVisibility);
+            input.addEventListener('change', () => {
+                updateExamPeriodVisibility();
+                processCurrentHTML();
+            });
+        });
+        document.querySelectorAll('input[name=examPeriod]').forEach((input) => {
+            input.addEventListener('change', processCurrentHTML);
         });
         updateExamPeriodVisibility();
 
@@ -400,32 +407,46 @@
 
             showStatus('Processing...', 'loading');
             downloadBtn.classList.remove('show');
+            currentHTMLContent = null;
             currentFilename = file.name.replace(/\.html?$/i, '') + '.ics';
 
             const reader = new FileReader();
             reader.addEventListener('load', (event) => {
-                try {
-                    const htmlType = document.querySelector('input[name=htmlType]:checked').value;
-                    const examPeriod = document.querySelector('input[name=examPeriod]:checked').value;
-                    const [icsResult, numEvents] = convertICSfromHTML(event.target.result, htmlType, examPeriod);
-
-                    if (numEvents === 0) {
-                        showStatus('No events found in the file', 'error');
-                        showToast('No events found', 'error');
-                        return;
-                    }
-
-                    currentIcsResult = icsResult;
-                    showStatus(`✓ ${numEvents} event(s) ready to download`, 'success');
-                    showToast(`Successfully processed ${numEvents} event(s)`);
-                    downloadBtn.classList.add('show');
-                } catch (err) {
-                    console.error(err);
-                    showStatus('Error processing file', 'error');
-                    showToast('Error processing file', 'error');
-                }
+                currentHTMLContent = event.target.result;
+                processCurrentHTML();
             });
             reader.readAsText(file);
+        }
+
+        function processCurrentHTML() {
+            if (currentHTMLContent === null) {
+                return;
+            }
+
+            showStatus('Processing...', 'loading');
+            downloadBtn.classList.remove('show');
+            currentIcsResult = null;
+
+            try {
+                const htmlType = document.querySelector('input[name=htmlType]:checked').value;
+                const examPeriod = document.querySelector('input[name=examPeriod]:checked').value;
+                const [icsResult, numEvents] = convertICSfromHTML(currentHTMLContent, htmlType, examPeriod);
+
+                if (numEvents === 0) {
+                    showStatus('No events found in the file', 'error');
+                    showToast('No events found', 'error');
+                    return;
+                }
+
+                currentIcsResult = icsResult;
+                showStatus(`✓ ${numEvents} event(s) ready to download`, 'success');
+                showToast(`Successfully processed ${numEvents} event(s)`);
+                downloadBtn.classList.add('show');
+            } catch (err) {
+                console.error(err);
+                showStatus('Error processing file', 'error');
+                showToast('Error processing file', 'error');
+            }
         }
 
         function showStatus(message, type) {
