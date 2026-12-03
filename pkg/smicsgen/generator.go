@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
 	ics "github.com/arran4/golang-ical"
 )
@@ -16,7 +17,8 @@ func GenerateExamICS(examSchedHtml io.Reader) (string, int) {
 
 func GenerateExamICSForPeriod(examSchedHtml io.Reader, period string) (string, int) {
 	cal := ics.NewCalendar()
-	cal.SetMethod(ics.MethodRequest)
+	cal.SetMethod(ics.MethodPublish)
+	generatedAt := time.Now()
 
 	eventExportedNum := 0
 
@@ -28,6 +30,7 @@ func GenerateExamICSForPeriod(examSchedHtml io.Reader, period string) (string, i
 		eventTitle := fmt.Sprintf("Ujian %v (%v) (Class: %v)", exam.Subject, exam.Code, exam.Class)
 
 		event := cal.AddEvent(eventTitle)
+		event.SetDtStampTime(generatedAt)
 		event.SetStartAt(exam.StartAt)
 		event.SetEndAt(exam.EndAt)
 		event.SetSummary(eventTitle)
@@ -41,7 +44,8 @@ func GenerateExamICSForPeriod(examSchedHtml io.Reader, period string) (string, i
 
 func GenerateClassICS(classSchedHtml io.Reader) (string, int) {
 	cal := ics.NewCalendar()
-	cal.SetMethod(ics.MethodRequest)
+	cal.SetMethod(ics.MethodPublish)
+	generatedAt := time.Now()
 
 	eventExportedNum := 0
 
@@ -49,6 +53,7 @@ func GenerateClassICS(classSchedHtml io.Reader) (string, int) {
 		eventTitle := fmt.Sprintf("%v (%v)", class.Subject, class.Class)
 
 		event := cal.AddEvent(eventTitle)
+		event.SetDtStampTime(generatedAt)
 		event.SetStartAt(class.FirstSched[0])
 		event.SetEndAt(class.FirstSched[1])
 		event.SetSummary(eventTitle)

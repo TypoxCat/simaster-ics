@@ -23,8 +23,10 @@ func TestGenerateExam(t *testing.T) {
 	expectedICS := string(fics)
 	actualICS, actualEventNum := GenerateExamICS(f)
 
-	assert.Equal(t, expectedICS, actualICS)
+	assert.Equal(t, expectedICS, normalizeICSForExistingFixture(actualICS))
 	assert.Equal(t, 8, actualEventNum)
+	assert.Contains(t, actualICS, "METHOD:PUBLISH")
+	assert.Equal(t, 8, strings.Count(actualICS, "DTSTAMP:"))
 }
 
 func TestGenerateExamICSForPeriod(t *testing.T) {
@@ -62,6 +64,8 @@ func TestGenerateExamICSForPeriod(t *testing.T) {
 			ics, count := GenerateExamICSForPeriod(strings.NewReader(input), tt.period)
 
 			assert.Equal(t, tt.count, count)
+			assert.Contains(t, ics, "METHOD:PUBLISH")
+			assert.Equal(t, tt.count, strings.Count(ics, "DTSTAMP:"))
 			assert.Contains(t, ics, tt.included)
 			assert.NotContains(t, ics, tt.notIncluded)
 		})
@@ -82,6 +86,19 @@ func TestGenerateClassICS(t *testing.T) {
 	expectedICS := string(fics)
 	actualICS, actualEventNum := GenerateClassICS(f)
 
-	assert.Equal(t, expectedICS, actualICS)
+	assert.Equal(t, expectedICS, normalizeICSForExistingFixture(actualICS))
 	assert.Equal(t, 8, actualEventNum)
+	assert.Contains(t, actualICS, "METHOD:PUBLISH")
+	assert.Equal(t, 8, strings.Count(actualICS, "DTSTAMP:"))
+}
+
+func normalizeICSForExistingFixture(ics string) string {
+	lines := strings.Split(ics, "\r\n")
+	filtered := lines[:0]
+	for _, line := range lines {
+		if !strings.HasPrefix(line, "DTSTAMP:") {
+			filtered = append(filtered, line)
+		}
+	}
+	return strings.ReplaceAll(strings.Join(filtered, "\r\n"), "METHOD:PUBLISH", "METHOD:REQUEST")
 }

@@ -1,8 +1,8 @@
 # Simaster ICS Generator
 
 Convert saved SIMASTER class and exam schedules from HTML to ICS files for
-calendar applications such as Google Calendar. The web converter runs entirely
-in the browser; uploaded files are not sent to a server.
+calendar applications such as Google Calendar and Apple Calendar. The web
+converter runs entirely in the browser; uploaded files are not sent to a server.
 
 ## This fork
 
